@@ -1,10 +1,12 @@
 package net.lefil.agora;
 
+import android.Manifest;
 import android.app.Activity;
 import android.app.DownloadManager;
 import android.content.ActivityNotFoundException;
 import android.content.Intent;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
 import android.os.Environment;
 import android.webkit.CookieManager;
@@ -93,7 +95,21 @@ public final class AgoraActivity extends Activity {
         web.setDownloadListener((url, agent, disposition, type, length) ->
                 download(url, agent, disposition, type));
         if (state == null || web.restoreState(state) == null) {
-            web.loadUrl(HOME);
+            web.loadUrl(getIntent().getBooleanExtra(MessageNotifications.OPEN_MESSAGES, false)
+                    ? HOME + "message" : HOME);
+        }
+    }
+
+    @Override
+    public void onResume() {
+        super.onResume();
+        MessageNotifications.schedule(this);
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                    != android.content.pm.PackageManager.PERMISSION_GRANTED
+                && !getPreferences(MODE_PRIVATE).getBoolean("notifications_prompted", false)) {
+            getPreferences(MODE_PRIVATE).edit().putBoolean("notifications_prompted", true).apply();
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, 2);
         }
     }
 

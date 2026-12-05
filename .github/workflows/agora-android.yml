@@ -23,9 +23,7 @@ jobs:
         with:
           gradle-version: '8.11.1'
       - name: Install Android SDK
-        uses: android-actions/setup-android@v3
-        with:
-          packages: 'platform-tools platforms;android-35 build-tools;35.0.0'
+        run: sdkmanager 'platforms;android-35' 'build-tools;35.0.0'
       - name: Build and lint
         run: gradle --no-daemon :app:lintDebug :app:assembleDebug
       - name: Verify and package
@@ -72,10 +70,10 @@ jobs:
           name: Agora-Android
       - run: |
           sha256sum -c Agora.apk.sha256
-          tag=v0.1.0-recette
+          tag=v0.1.1-recette
           if gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 0
           fi
-          gh release create "$tag" Agora.apk Agora.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Agora Android $tag" --notes "APK de recette. Installer, se connecter à Agora avec son compte existant, puis ouvrir le fil."
+          gh release create "$tag" Agora.apk Agora.apk.sha256 --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --prerelease --title "Agora Android $tag" --notes "APK de recette. Installer, se connecter à Agora avec son compte existant, puis ouvrir le fil. Vérification périodique des messages privés avec la session Agora."
         env:
           GH_TOKEN: ${{ github.token }}
